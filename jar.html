@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nouny’s Little Jar of Love</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100svh;display:grid;place-items:center;text-align:center;color:#12373a;background:radial-gradient(#44837832 1px,transparent 1.5px) 0 0/22px 22px,radial-gradient(ellipse,#fffbed,#d8eee6);font:16px system-ui}
+main{padding:24px 0;width:min(94vw,420px)}
+small{font:bold 15px system-ui;letter-spacing:3px;color:#20655e}
+h1{font:750 clamp(30px,8vw,44px)/1.2 system-ui;letter-spacing:-.04em;margin:8px 0}
+button{font:inherit;color:inherit;cursor:pointer;border:none;background:none;touch-action:manipulation}
+#open{display:block;width:100%;padding:0}
+.scene{display:grid;place-items:center;position:relative;height:clamp(310px,53svh,435px)}
+.jar{position:relative;height:75%;aspect-ratio:.82;border:4px solid #39766f;border-radius:29% 29% 20% 20% / 18% 18% 14% 14%;background:#fff8;box-shadow:inset 0 -12px 0 #92cec777,0 16px 12px -7px #30685f42;transform:translateY(7%)}
+.jar:before{content:"";position:absolute;width:83%;height:14%;top:-10%;left:7%;border:3px solid #855921;border-radius:13px;background:repeating-linear-gradient(90deg,#ecb448 0 5px,#ffd878 5px 10px);box-shadow:inset 0 5px #ffffff66,0 6px #a2762c}
+.jar:after{content:"";position:absolute;inset:12% 4% 5%;border-left:8px solid #fffc;border-right:4px solid #fff9;border-radius:18%}
+i{position:absolute;width:29%;height:16%;border:2px solid #386b68;border-radius:5px;background:linear-gradient(150deg,transparent 49%,#467771 50%,transparent 53%) left top/51% 65% no-repeat,linear-gradient(210deg,transparent 49%,#467771 50%,transparent 53%) right top/51% 65% no-repeat,var(--paper);display:grid;place-items:center;color:#134f4c;font-style:normal}
+b{position:absolute;inset:39% 13% auto;padding:7% 0;background:#fff9e8;border:2px dashed #b18034;border-radius:12px;box-shadow:0 0 0 4px #fff9e8;font:700 clamp(17px,4.7vw,22px) system-ui}
+strong{font-size:18px;display:inline-block;background:#09635e;color:white;border-radius:40px;padding:15px 30px;box-shadow:0 5px #053f40}
+#open:active strong{transform:translateY(3px)}
+p{font-size:17px}
+dialog{width:min(92vw,410px);border:0;border-radius:18px;color:inherit;padding:26px;background:#fff9ec;outline:2px dashed #c99849;outline-offset:-9px;box-shadow:0 18px 50px #15373540}
+dialog::backdrop{background:#102e3266;backdrop-filter:blur(4px)}
+dialog[open]{animation:unfold .52s ease-out}
+@keyframes unfold{0%{transform:translateY(110px) scale(.2) rotate(-12deg)}55%{transform:translateY(-22px) scaleY(.35)}}
+#icon{font-size:55px}
+blockquote{font:600 clamp(23px,6.5vw,28px)/1.45 system-ui;margin:16px 0 24px}
+@media(prefers-reduced-motion:reduce){dialog[open]{animation:none}}
+#papers.hearts{position:absolute;inset:8% 6% 5%;display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(6,1fr);place-items:center;container-type:inline-size}
+.hearts span{font:19cqw/1 Georgia;rotate:-10deg;color:#08776e}
+.hearts span:nth-child(even){color:#efa92c;rotate:10deg}
+.hearts span:nth-child(3n){color:#59bba7}
+@media(prefers-reduced-motion:no-preference){
+  .hearts span{animation:bloom .38s ease-out backwards}
+  @keyframes bloom{from{transform:scale(0)}70%{transform:scale(1.22)}}
+}
+</style>
+<main>
+<small>♥ FOR NOUNY ♥</small>
+<h1>Little Jar of Love</h1>
+<button id="open"><span class="scene" aria-hidden="true"><span class="jar"><span id="papers"></span><b>With love ♥</b></span></span><strong id="action">Pick a note ♥</strong></button>
+<p id="count" aria-live="polite"></p>
+</main>
+<dialog aria-labelledby="message">
+<div id="icon"></div>
+<blockquote id="message"></blockquote>
+<form method="dialog"><button autofocus><strong id="closeText">Back to the jar</strong></button></form>
+</dialog>
+<script>
+const notes=[
+"💛 I wish I could teleport to you right now.",
+"🐻 One free unlimited cuddle session.",
+"🥺 Stop being so cute. It's distracting.",
+"🌙 You're my favorite part of every day.",
+"🍟 I saved you the crispiest fry. That’s how serious this is.",
+"📱 Sometimes I reread your texts just to smile again.",
+"🫶 If you were here, my hand would already be looking for yours.",
+"☕ I want a slow morning with you and nowhere to be.",
+"✉️ Nouny, even your name looks cute on my screen.",
+"🧸 Please hug the nearest pillow. I’ll take over when I get there.",
+"✨ You know that little smile you just did? That one’s my favorite.",
+"🎟️ Good for one forehead kiss. Automatically renews after every use.",
+"🪐 If I could pause time, I’d do it halfway through a hug.",
+"🫠 I had a very productive day planned. Then I thought of you.",
+"🏡 I miss doing absolutely nothing with you.",
+"💙 Out of all the places I could be, I’d pick right next to you."
+]
+const get=id=>document.getElementById(id)
+const dialog=document.querySelector('dialog')
+let deck, surprise=false
+function update(){
+  get('count').textContent=deck.length===1?'One last note':deck.length?deck.length+' notes left':'Did you hear a little woof?'
+  get('action').textContent=deck.length?'Pick a note ♥':'Peek inside 🐾'
+}
+function refill(){
+  get('papers').replaceChildren()
+  get('papers').className=''
+  deck=notes.slice()
+  for(let i=deck.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1))
+    ;[deck[i],deck[j]]=[deck[j],deck[i]]
+  }
+  notes.forEach((_,i)=>{
+    const paper=document.createElement('i')
+    paper.textContent='♥'
+    paper.style.cssText='left:'+(5+i%3*30+(i===15?30:0))+'%;bottom:'+(6+Math.floor(i/3)*13)+'%;rotate:'+((i*17)%39-19)+'deg;--paper:'+['#97e1cf','#ffd277','#9fcfee','#fff1b6'][i%4]
+    get('papers').append(paper)
+  })
+  update()
+}
+get('open').onclick=()=>{
+  surprise=!deck.length
+  const line=surprise?'🐶 You thought I ran out of reasons to love you?':deck.pop()
+  if(!surprise)get('papers').lastElementChild.remove()
+  const space=line.indexOf(' ')
+  get('icon').textContent=line.slice(0,space)
+  get('message').textContent=line.slice(space+1)
+  get('closeText').textContent=surprise?'Refill with love ♥':'Back to the jar'
+  update()
+  dialog.showModal()
+}
+dialog.onclose=()=>{
+  if(surprise)return refill()
+  if(deck.length)return
+  const jar=get('papers')
+  jar.className='hearts'
+  for(let i=0;i<30;i++){
+    const heart=document.createElement('span')
+    heart.textContent='♥'
+    heart.style.animationDelay=(29-i)*35+'ms'
+    jar.append(heart)
+  }
+}
+refill()
+</script>
+</html>
